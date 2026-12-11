@@ -1,0 +1,156 @@
+<!doctype html>
+<!--
+  Rantau UK: single-page landing site (static HTML, CSS and vanilla JS; no build step, no dependencies).
+
+  FILES
+    index.html     page shell and the five required sections (About, History, Vision & Mission, Committee, Flagship Event)
+    content.json   ALL copy and data, as supplied by the organisers. Edit text here, not in the scripts
+    styles.css     all styling: tokens in :root, then components, then responsive and reduced-motion rules
+    app.js         reads content.json and renders every section; glossary tooltips, passport, UK chapter map, tickets, pass generator
+    scenes.js      Riverside Fields map, Pasar Malam illustration (inline SVG)
+    world.js       fixed canvas behind the page: weather, light and horizon follow the scroll (London rain to Pasar Malam night)
+    chapters.js    small background interactions per chapter (history route line, hibiscus bloom, batik drift)
+    fx.js          transitions: train doors, stamp flight, teh tarik pull, songket weave
+    audio.js       Web Audio soundtrack (generated in the browser, no audio files) and station announcements
+    cursor.js      kite cursor and string (fine pointers only)
+    game.js        "Next stop" button label
+    vercel.json    headers only
+
+  NOTES
+    - Demo content: the organisation is fictional. Contact details, links and the map are placeholders.
+    - Respects prefers-reduced-motion. Sound is off until the visitor turns it on.
+    - To deploy: upload the folder to Vercel as-is.
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rantau UK | Far from home, close at heart</title>
+<meta name="description" content="Rantau UK (demo): a fictional volunteer-run network connecting Malaysians across the UK. Demo content, fictional organisation.">
+<meta name="theme-color" content="#0B1033">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Rantau UK | Far from home, close at heart">
+<meta property="og:description" content="Demo content — fictional organisation.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1033'/%3E%3Cpath d='M16 4l9 12-9 12-9-12z' fill='%23F5C400'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23B4182D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..800&family=Space+Grotesk:wght@500..700&display=swap" onload="this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..800&family=Space+Grotesk:wght@500..700&display=swap"></noscript>
+<link rel="preload" as="fetch" href="content.json" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="logo" href="#about" aria-label="Rantau UK, back to top">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0B1033"/><path d="M16 4l9 12-9 12-9-12z" fill="#F5C400"/><circle cx="16" cy="16" r="4" fill="#B4182D"/></svg>
+    <span>Rantau UK</span>
+  </a>
+  <p class="demo">Demo content — fictional organisation</p>
+  <div class="clock" role="group" aria-label="Current UK time"><span><i class="fl uk"></i>UK <b id="tl">--:--</b></span></div>
+  <button id="ppb" class="ppb" type="button" aria-haspopup="dialog" aria-label="Open your Anak Rantau Passport. 0 of 5 stamps">
+    <svg width="48" height="62" viewBox="0 0 48 62" aria-hidden="true"><rect x="9" y="5" width="35" height="52" rx="3" fill="#FFF8E6" stroke="#0B1033"/><path d="M14 11h24M14 15h20" stroke="#0B1033" opacity=".3"/><rect x="3" y="2" width="35" height="54" rx="4" fill="#B4182D" stroke="#7d0f20" stroke-width="2"/><circle cx="20.500" cy="25" r="11" fill="none" stroke="#F5C400" stroke-width="2"/><g fill="#F5C400" transform="translate(20.500 25)"><ellipse rx="3" ry="6.500" cy="-5" transform="rotate(0)"/><ellipse rx="3" ry="6.500" cy="-5" transform="rotate(72)"/><ellipse rx="3" ry="6.500" cy="-5" transform="rotate(144)"/><ellipse rx="3" ry="6.500" cy="-5" transform="rotate(216)"/><ellipse rx="3" ry="6.500" cy="-5" transform="rotate(288)"/></g><rect x="10" y="43" width="21" height="2" fill="#F5C400"/><rect x="13" y="47" width="15" height="2" fill="#F5C400" opacity=".7"/></svg>
+    <b id="cnt" aria-hidden="true">0/5</b>
+  </button>
+  <span class="hint" id="hint" aria-hidden="true">Your UKampung Journey Starts Here</span>
+</header>
+
+<div class="line" aria-hidden="true"><i id="fill"></i><svg class="train" id="trn" viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="14" rx="5" fill="#F5C400" stroke="#0B1033" stroke-width="2"/><rect x="6" y="6" width="5" height="4" fill="#0B1033"/><rect x="13" y="6" width="5" height="4" fill="#0B1033"/><circle cx="7" cy="18" r="2" fill="#0B1033"/><circle cx="17" cy="18" r="2" fill="#0B1033"/></svg></div>
+
+<main id="main">
+  <section id="about" class="sec hero" aria-labelledby="h-about">
+    <svg class="heroart" viewBox="0 0 640 300" aria-hidden="true" focusable="false"><defs><g id="w"><path d="M0-34 20-2 0 30-20-2z" fill="currentColor" stroke="#0B1033" stroke-width="2"/><path d="M0-20 11-2 0 16-11-2z" fill="#B4182D"/><path d="M0-34V30M-20-2H20" stroke="#0B1033" stroke-width="1.500"/><path d="M0 30c-9 8 9 14 0 22s9 12 0 20" fill="none" stroke="#B4182D" stroke-width="3"/></g></defs>
+   <rect y="248" width="640" height="52" fill="#9fb0d6" opacity=".5"/>
+   <g fill="#4a5a8f" opacity=".6"><rect y="238" width="640" height="10"/><rect x="150" y="120" width="60" height="118"/><path d="M150 120l30-52 30 52z"/><rect x="146" y="118" width="68" height="8"/><rect x="430" y="120" width="60" height="118"/><path d="M430 120l30-52 30 52z"/><rect x="426" y="118" width="68" height="8"/><rect x="210" y="132" width="220" height="9"/><path d="M146 112l4-18 4 18zM206 112l4-18 4 18zM426 112l4-18 4 18zM486 112l4-18 4 18z"/></g>
+   <g fill="none" stroke="#4a5a8f" stroke-width="4" opacity=".6"><path d="M0 228Q75 160 160 126M480 126Q565 160 640 228M214 128Q320 190 426 128"/></g>
+   <g class="kw"><use href="#w" transform="translate(95 85) rotate(-14) scale(1.1)" color="#F5C400"/></g>
+   <g class="kw d2"><use href="#w" transform="translate(310 50) rotate(8)" color="#0a8f8f"/></g>
+   <g class="kw d3"><use href="#w" transform="translate(545 95) rotate(16) scale(.9)" color="#c2185b"/></g></svg>
+   <div class="fx" aria-hidden="true"></div>
+   <div class="w">
+      <p class="stn"><span class="rd"></span>Stop 1 of 5 · About</p>
+    <p class="kick">Malaysian Diaspora Network UK<br><span lang="ms">Rangkaian Anak Rantau Malaysia UK</span></p>
+      <h1 id="h-about">Far from home, close at heart.</h1>
+      <p class="lead" id="meaning">To 'merantau' is to leave home to find your way in the world. 'Anak rantau' are the people who do it — and in the UK, there are tens of thousands of us. Rantau UK is a volunteer-run network that connects Malaysians living in Britain: students, families, professionals and the 42 community associations they belong to.</p>
+      <p class="cta-row">
+        <a class="btn" href="#festival">Get Festival Rantau tickets</a>
+        <button class="btn alt" type="button" data-mock="join">Join Rantau UK — it's free</button>
+      </p>
+      <div class="songket" aria-hidden="true"></div>
+      <div id="about-body"></div>
+    </div>
+  </section>
+
+  <section id="history" class="sec warm" aria-labelledby="h-history"><div class="w">
+    <p class="stn"><span class="rd"></span>Stop 2 of 5 · History</p>
+    <h2 id="h-history">History</h2><div id="history-body"></div></div></section>
+
+  <section id="vision" class="sec" aria-labelledby="h-vision"><div class="w">
+    <p class="stn"><span class="rd"></span>Stop 3 of 5 · Vision &amp; Mission</p>
+    <h2 id="h-vision">Vision &amp; Mission</h2><div id="vision-body"></div></div></section>
+
+  <section id="voices" class="sec" aria-labelledby="h-voices"><div class="w">
+    <p class="stn"><span class="rd"></span>Testimonials</p>
+    <h2 id="h-voices">Testimonials</h2><div id="voices-body"></div></div></section>
+
+  <section id="committee" class="sec golden" aria-labelledby="h-committee"><div class="w">
+    <p class="stn"><span class="rd"></span>Stop 4 of 5 · Committee</p>
+    <h2 id="h-committee">Committee</h2><div id="committee-body"></div></div></section>
+
+  <div class="dusk"><div class="lights" aria-hidden="true"></div>
+    <button id="pull" class="pull" type="button" role="switch" aria-checked="false"><svg width="34" height="110" viewBox="0 0 34 110" aria-hidden="true"><path d="M17 0v78" stroke="#F5C400" stroke-width="3"/><circle cx="17" cy="90" r="11" fill="#F5C400"/><circle cx="17" cy="90" r="5" fill="#0B1033"/></svg><span id="pulltxt">Pull the teh tarik to light up the Pasar Malam</span></button></div>
+
+  <section id="festival" class="sec night" aria-labelledby="h-festival"><div class="w">
+    <p class="stn"><span class="rd"></span>Stop 5 of 5 · Flagship Event</p>
+    <h2 id="h-festival">Festival Rantau 2027</h2><div id="festival-body"></div></div></section>
+
+  <section id="involved" class="sec night" aria-labelledby="h-involved"><div class="w">
+    <p class="stn"><span class="rd"></span>Get involved</p>
+    <h2 id="h-involved">Get involved</h2><div id="involved-body"></div></div></section>
+</main>
+
+<footer class="foot"><div class="jg" aria-hidden="true"></div><div id="foot-body"></div><p class="foot-demo"><span aria-hidden="true"></span>Demo content — fictional organisation</p></footer>
+
+<button id="jb" class="jb" type="button" aria-pressed="false"><span id="trk">🎵 Journey Soundtrack</span></button>
+
+<dialog id="pp" aria-labelledby="ppt">
+  <div class="pass book">
+    <button class="x" type="button" data-close aria-label="Close passport">Close</button>
+    <div class="cover" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120"><g fill="none" stroke="#F5C400" stroke-width="2.5" transform="translate(60 60)"><ellipse rx="11" ry="26" cy="-24" transform="rotate(0)"/><ellipse rx="11" ry="26" cy="-24" transform="rotate(72)"/><ellipse rx="11" ry="26" cy="-24" transform="rotate(144)"/><ellipse rx="11" ry="26" cy="-24" transform="rotate(216)"/><ellipse rx="11" ry="26" cy="-24" transform="rotate(288)"/></g><circle cx="60" cy="60" r="7" fill="#F5C400"/></svg><b>Anak Rantau Passport</b></div>
+    <div class="bkhead">
+      <svg class="compass" id="compass" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path class="nd" d="M24 8l5 16-5 16-5-16z"/><circle cx="24" cy="24" r="2.5"/></svg>
+      <div><h2 id="ppt">Anak Rantau Passport</h2><p id="ppsub" class="ppsub">0 of 5 stamps</p><span class="cd" id="cd2" hidden></span></div>
+    </div>
+    <svg class="route" id="route" viewBox="0 0 600 84" role="group" aria-label="Route through the five stops"></svg>
+    <div class="pager" id="pager" tabindex="0" aria-label="Visa pages. Swipe, scroll or use the arrow keys."></div>
+    <div class="pgnav"><button class="pgb" type="button" id="pgp" aria-label="Previous page">←</button><span class="pgd" id="pgd" aria-hidden="true"></span><button class="pgb" type="button" id="pgn" aria-label="Next page">→</button></div>
+    <p id="ppdone" role="status"></p>
+  </div>
+</dialog>
+
+<dialog id="mock" aria-labelledby="mt">
+  <form id="mf" class="pass">
+    <h2 id="mt"></h2><p id="mp"></p>
+    <label>Email <small>(demo only, never sent or stored)</small>
+      <input type="email" required autocomplete="off" placeholder="you@example.com"></label>
+    <p class="cta-row"><button class="btn">Send (demo)</button><button class="btn alt" type="button" data-close>Close</button></p>
+    <p id="mok" role="status" hidden></p>
+  </form>
+</dialog>
+
+<button id="next" class="nextb" type="button">Next stop: <span id="nt">History</span></button>
+<p id="live" class="toast" role="status" aria-live="polite"></p>
+<div id="custom-cursor" aria-hidden="true"><div class="t"><div class="b"><div class="k"><svg viewBox="0 0 36 36" width="36" height="36" overflow="visible" aria-hidden="true" focusable="false"><path d="M18 1l13 15-13 14L5 16z" fill="#F5C400" stroke="#0B1033" stroke-width="1.500"/><path d="M18 7l7 9-7 8-7-8z" fill="#B4182D"/><path d="M18 1v29M5 16h26" stroke="#0B1033"/><path d="M18 30c-5 3 5 5 0 8s4 4 0 6" fill="none" stroke="#B4182D" stroke-width="2"/></svg></div></div></div></div>
+<script src="scenes.js" defer></script>
+<script src="app.js" defer></script>
+<script src="audio.js" defer></script>
+<script src="game.js" defer></script>
+<script src="cursor.js" defer></script>
+<script src="world.js" defer></script>
+<script src="fx.js" defer></script>
+<script src="chapters.js" defer></script>
+</body>
+</html>
