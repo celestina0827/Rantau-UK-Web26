@@ -6,7 +6,7 @@ An interactive storytelling web experience for **Rantau UK** (*Malaysian Diaspor
 
 ## Highlights & Interactive Features
 
-* **Five-Stop Journey & Passport**: Navigate across *About*, *History*, *Vision & Mission*, *Committee*, *Festival Rantau 2027*, and *Get involved*, with an *Anak Rantau Passport* stamp tracker and twin-city clock (`Europe/London` and `Asia/Kuala_Lumpur`)
+* **Five-Stop Journey & Passport**: Navigate across *About*, *History*, *Vision & Mission*, *Committee*, *Festival Rantau 2027*, and *Get involved*, with an *Anak Rantau Passport* stamp tracker and city clock (`Europe/London`)
 * **Continuous Canvas World & Chapter Micro-Interactions**: Scroll-linked sky, rain, kites, skyline silhouettes, and lanterns on a `<canvas>` backdrop, paired with milestone route lines, a blooming *bunga raya* motif, train-door and stamp-flight transitions, songket weave progress, and a draggable *teh tarik* cord that lights up the *Pasar Malam*.
 * **Interactive History & Regional Chapters**: Tear-off milestone sheets from 1998 to 2026, plus a schematic UK regional chapter selector and committee cards.
 * **Malay Term Tooltips & Optional Web Audio**: Inline glosses for Malay terms used in the content, browser speech/audio playback, and a client-side Web Audio journey soundtrack.
