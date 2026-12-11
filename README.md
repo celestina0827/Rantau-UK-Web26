@@ -31,7 +31,3 @@ An interactive storytelling web experience for **Rantau UK** (*Malaysian Diaspor
 
 * Static frontend project with no backend required; mock forms and buttons do not collect or store real personal data.
 * Built against `content.json` (`_version: 2.1 — 26 Nov 2026`), using `#` placeholder links for social handles and `Europe/London` for festival dates and times.
-
-### 上传方式小提示
-
-* 如果你在 GitHub 网页端直接上传，可以把上面内容存为本地的 `README.md`，连同其余正式项目文件一起传到 `Rantau-UK-Web26` 根目录（传完之后 Vercel 也会自动触发一次新部署，让仓库里的 `README.md` 同步上去）[cite: 17, 18]。
