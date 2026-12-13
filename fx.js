@@ -77,4 +77,10 @@ let wt=false;
 function weave(){wt=false;weaves.forEach(el=>{const r=el.getBoundingClientRect(),p=RM?1:clamp((innerHeight*.96-r.top)/(innerHeight*.42),0,1),w=el.clientWidth||600;
  el.style.setProperty('--wv',(Math.floor(p*(w+18)/18)*18)+'px')})}
 addEventListener('scroll',()=>{if(!wt){wt=true;requestAnimationFrame(weave)}},{passive:true});addEventListener('resize',weave);weave();setTimeout(weave,900);
+
+/* 5. PHONES: the two floating buttons tuck away while you scroll down and come back when you scroll up or stop */
+{const mq=matchMedia('(max-width:700px)'),h=document.documentElement;let ly=scrollY,idle=0;
+ addEventListener('scroll',()=>{if(!mq.matches){h.classList.remove('fab-hide');return}const y=scrollY,d=y-ly;ly=y;
+  if(d>6&&y>200)h.classList.add('fab-hide');else if(d<-6)h.classList.remove('fab-hide');
+  clearTimeout(idle);idle=setTimeout(()=>h.classList.remove('fab-hide'),900)},{passive:true})}
 })();

@@ -858,3 +858,20 @@ html.wau #custom-cursor{z-index:2147483647}
 
 /* reserve the About body before it is rendered, so the sections below never jump */
 #about-body{min-height:min(100svh,880px)}
+
+/* ===== phones: fewer things on screen at once ===== */
+@media(max-width:700px){
+ /* the soundtrack and next-stop buttons become two small round buttons that tuck away while you scroll down */
+ .jb{left:2.2rem;bottom:1rem;width:48px;min-height:48px;max-width:48px;padding:0;gap:0}
+ .jb span{font-size:0;overflow:visible}
+ .jb span::before{content:"\1F3B5";font-size:1.25rem;line-height:1}
+ .jb,.nextb{transition:transform .25s ease,opacity .25s ease,background .2s}
+ html.fab-hide .jb,html.fab-hide .nextb{transform:translateY(90px);opacity:0;pointer-events:none}
+ /* a smaller passport so it no longer sits on top of the demo strip */
+ .ppb{height:48px;margin-top:2px}
+ .ppb svg{width:38px;height:auto}
+ /* one rail only: the History route line would sit right next to the page rail */
+ .tube{display:none}
+ /* shorter history illustrations: less scrolling per card */
+ .sheet .pic svg{display:block;width:100%;height:150px}
+}

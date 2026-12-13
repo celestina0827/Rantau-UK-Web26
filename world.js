@@ -64,7 +64,7 @@ function draw(dt){
  if(m.sun>.02){const sx=W*.84-(px>0?(px/W-.5)*40:0),sY=H*.1;
   const rg=g.createRadialGradient(sx,sY,0,sx,sY,Math.max(W,H)*.6);rg.addColorStop(0,`rgba(255,200,70,${.5*m.sun})`);rg.addColorStop(.4,`rgba(255,170,60,${.14*m.sun})`);rg.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);
   if(q<2){g.save();g.translate(sx,sY);for(let i=0;i<6;i++){const a=1.2+i*.22+Math.sin(t*.25+i)*.06;g.rotate(0);g.fillStyle=`rgba(255,226,150,${.07*m.sun})`;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a-.05)*H*1.6,Math.sin(a-.05)*H*1.6);g.lineTo(Math.cos(a+.05)*H*1.6,Math.sin(a+.05)*H*1.6);g.fill()}g.restore()}}
- skyline((1-m.sky)*.16*(1-m.night),m.sky*(m.night>.5?.5:.16),m.night,t);
+ const sk=W<700?.5:1;skyline((1-m.sky)*.16*(1-m.night)*sk,m.sky*(m.night>.5?.5:.16)*sk,m.night,t);
  /* wau drifting in the clear sky; pointer wind tilts them */
  if(q<2&&m.sun>.3&&m.night<.5){WAU.forEach(([c,fx,fy],i)=>{const a=.55*clamp((m.sun-.3)*2,0,1)*(1-m.night*2),X=W*fx+Math.sin(t*.22+i*2)*70+pw*-1.5,Y=H*fy+Math.cos(t*.3+i)*26-(sy*.03%H);kite(X,Y,.9-i*.1,Math.sin(t*.5+i)*.25+pw*.015,c,a,t)})}
  /* rain: thins out as the weather breaks; the pointer sweeps it; scrolling streaks it */
